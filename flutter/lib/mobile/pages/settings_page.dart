@@ -19,14 +19,15 @@ import '../../models/model.dart';
 import '../../models/platform_model.dart';
 import '../widgets/deploy_dialog.dart';
 
-// custom-ui-lock (mobile) BEGIN — 由 apply-mobile-customization.py 生成，请勿手工修改
-final bool kCustomMobileLock = true;
-// custom-ui-lock (mobile) END
 import '../../models/shortcut_model.dart';
 import '../widgets/dialog.dart';
 import 'home_page.dart';
 import 'mobile_keyboard_shortcuts_page.dart';
 import 'scan_page.dart';
+
+// custom-ui-lock (mobile) BEGIN - 由 apply-mobile-customization.py 生成，请勿手工修改
+final bool kCustomMobileLock = true;
+// custom-ui-lock (mobile) END
 
 class SettingsPage extends StatefulWidget implements PageShape {
   @override
@@ -140,11 +141,14 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
         bind.mainGetOptionSync(key: kOptionAllowAutoDisconnect));
     _autoDisconnectTimeout =
         bind.mainGetOptionSync(key: kOptionAutoDisconnectTimeout);
-    // custom-ui-lock: 强制隐藏 ID/中继服务器、代理、WebSocket 等网络设置入口
-    _hideServer = true;
-    _hideProxy = true;
-    _hideNetwork = true;
-    _hideWebSocket = true;
+    _hideServer =
+        bind.mainGetBuildinOption(key: kOptionHideServerSetting) == 'Y';
+    _hideProxy = bind.mainGetBuildinOption(key: kOptionHideProxySetting) == 'Y';
+    _hideNetwork =
+        bind.mainGetBuildinOption(key: kOptionHideNetworkSetting) == 'Y';
+    _hideWebSocket =
+        bind.mainGetBuildinOption(key: kOptionHideWebSocketSetting) == 'Y' ||
+            isWeb;
     _enableTrustedDevices = mainGetBoolOptionSync(kOptionEnableTrustedDevices);
     _enableTcpPunch = mainGetLocalBoolOptionSync(kOptionEnableTcpPunch);
     _enableUdpPunch = mainGetLocalBoolOptionSync(kOptionEnableUdpPunch);
@@ -732,7 +736,8 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
     ));
 
     final disabledSettings = bind.isDisableSettings();
-    final hideSecuritySettings = true; // custom-ui-lock: 隐藏 2FA / 共享屏幕 / 增强设置段
+    final hideSecuritySettings =
+        bind.mainGetBuildinOption(key: kOptionHideSecuritySetting) == 'Y';
     final settings = SettingsList(
       sections: [
         customClientSection,

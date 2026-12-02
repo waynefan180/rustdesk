@@ -17,10 +17,11 @@ import '../../consts.dart';
 import '../../models/model.dart';
 import '../../models/platform_model.dart';
 
-// custom-ui-lock (mobile) BEGIN — 由 apply-mobile-customization.py 生成，请勿手工修改
+import 'home_page.dart';
+
+// custom-ui-lock (mobile) BEGIN - 由 apply-mobile-customization.py 生成，请勿手工修改
 final bool kCustomMobileLockConn = true;
 // custom-ui-lock (mobile) END
-import 'home_page.dart';
 
 /// Connection page for connecting to a remote peer.
 class ConnectionPage extends StatefulWidget implements PageShape {
