@@ -16,6 +16,10 @@ import '../../common/widgets/autocomplete.dart';
 import '../../consts.dart';
 import '../../models/model.dart';
 import '../../models/platform_model.dart';
+
+// custom-ui-lock (mobile) BEGIN — 由 apply-mobile-customization.py 生成，请勿手工修改
+final bool kCustomMobileLockConn = true;
+// custom-ui-lock (mobile) END
 import 'home_page.dart';
 
 /// Connection page for connecting to a remote peer.
@@ -84,7 +88,7 @@ class _ConnectionPageState extends State<ConnectionPage> {
       slivers: [
         SliverList(
             delegate: SliverChildListDelegate([
-          if (!bind.isCustomClient() && !isIOS)
+          if (!kCustomMobileLockConn && !bind.isCustomClient() && !isIOS)
             Obx(() => _buildUpdateUI(stateGlobal.updateUrl.value)),
           _buildRemoteIDTextField(),
         ])),

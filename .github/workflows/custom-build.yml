@@ -1,25 +1,38 @@
 # 放到 fork 仓库的 .github/workflows/custom-build.yml
-# 作用：给官方 flutter-build.yml（只有 workflow_call 触发器）加一个可手动点击的入口。
 #
-# 使用：Actions -> "Build Custom RustDesk 1.5.3" -> Run workflow -> 选 custom-1.5.3 分支
-# 产物：运行页底部 Artifacts -> rustdesk-unsigned-windows-x86_64
-#       以及同名 Release 里的 rustdesk-1.5.3-x86_64.msi / .exe
+# 作用：给官方 flutter-build.yml（只有 workflow_call 触发器）加一个可手动点击的入口，
+#       并通过下拉框选择「只编 Windows」还是「一次编全平台」。
 #
-# 依赖：flutter-build.yml 已由 prepare-fork.py 替换为「只编译 Windows x64」版本。
+# 使用：Actions -> "Build Custom RustDesk 1.5.3" -> Run workflow
+#       -> 选 custom-1.5.3 分支 -> platform 选 windows / all
+#
+# 依赖（由 prepare-fork.py / apply-multiplatform.py 放入仓库）：
+#   .github/workflows/flutter-build.yml                  Windows x64 专用
+#   .github/workflows/flutter-build.multiplatform.yml   多平台版
+#
 # 权限：Release 上传用 softprops/action-gh-release，需要 contents: write；
 #       同时请在仓库 Settings -> Actions -> General -> Workflow permissions
 #       选择 "Read and write permissions"。
 #
-# 注意：SIGN_BASE_URL 等签名 Secrets 在 fork 中不存在，CI 会自动跳过代码签名，
-#       产出的是未签名（unsigned）文件，属正常现象。
+# 说明：fork 中没有 SIGN_* / MACOS_* / ANDROID_* 签名 Secrets，CI 会自动跳过签名，
+#       产出未签名（macOS / Windows）或 debug 签名（Android）产物，属正常现象。
 
 name: Build Custom RustDesk 1.5.3
 
 on:
   workflow_dispatch:
     inputs:
+      platform:
+        description: "编译范围（windows=只编 Windows x64，all=Windows+Linux+macOS+Android）"
+        type: choice
+        required: true
+        default: "windows"
+        options:
+          - windows
+          - all
       upload-tag:
         description: "产物 Release 标签（自定义，避免与官方 tag 冲突）"
+        type: string
         required: true
         default: "custom-1.5.3"
 
@@ -27,8 +40,18 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  build-windows:
+    if: ${{ inputs.platform == 'windows' }}
     uses: ./.github/workflows/flutter-build.yml
+    with:
+      upload-artifact: true
+      upload-tag: ${{ inputs.upload-tag }}
+      publish-update-metadata: false
+    secrets: inherit
+
+  build-all:
+    if: ${{ inputs.platform == 'all' }}
+    uses: ./.github/workflows/flutter-build.multiplatform.yml
     with:
       upload-artifact: true
       upload-tag: ${{ inputs.upload-tag }}
