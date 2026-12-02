@@ -1,0 +1,36 @@
+# 放到 fork 仓库的 .github/workflows/custom-build.yml
+# 作用：给官方 flutter-build.yml（只有 workflow_call 触发器）加一个可手动点击的入口。
+#
+# 使用：Actions -> "Build Custom RustDesk 1.5.3" -> Run workflow -> 选 custom-1.5.3 分支
+# 产物：运行页底部 Artifacts -> rustdesk-unsigned-windows-x86_64
+#       以及同名 Release 里的 rustdesk-1.5.3-x86_64.msi / .exe
+#
+# 依赖：flutter-build.yml 已由 prepare-fork.py 替换为「只编译 Windows x64」版本。
+# 权限：Release 上传用 softprops/action-gh-release，需要 contents: write；
+#       同时请在仓库 Settings -> Actions -> General -> Workflow permissions
+#       选择 "Read and write permissions"。
+#
+# 注意：SIGN_BASE_URL 等签名 Secrets 在 fork 中不存在，CI 会自动跳过代码签名，
+#       产出的是未签名（unsigned）文件，属正常现象。
+
+name: Build Custom RustDesk 1.5.3
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload-tag:
+        description: "产物 Release 标签（自定义，避免与官方 tag 冲突）"
+        required: true
+        default: "custom-1.5.3"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    uses: ./.github/workflows/flutter-build.yml
+    with:
+      upload-artifact: true
+      upload-tag: ${{ inputs.upload-tag }}
+      publish-update-metadata: false
+    secrets: inherit
