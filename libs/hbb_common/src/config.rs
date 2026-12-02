@@ -1415,6 +1415,10 @@ impl Config {
     }
 
     pub fn get_option(k: &str) -> String {
+        // custom-ui-lock: 定制客户端禁止自动更新
+        if k == "allow-auto-update" {
+            return "N".to_owned();
+        }
         get_or(
             &OVERWRITE_SETTINGS,
             &CONFIG2.read().unwrap().options,
@@ -2359,6 +2363,10 @@ impl LocalConfig {
     }
 
     pub fn get_option(k: &str) -> String {
+        // custom-ui-lock: 定制客户端禁止启动时检查更新
+        if k == "enable-check-update" {
+            return "N".to_owned();
+        }
         get_or(
             &OVERWRITE_LOCAL_SETTINGS,
             &LOCAL_CONFIG.read().unwrap().options,
